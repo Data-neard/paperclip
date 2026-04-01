@@ -139,10 +139,10 @@ function portableFileEntryToBytes(entry: CompanyPortabilityFileEntry): Uint8Arra
 async function inflateZipEntry(compressionMethod: number, bytes: Uint8Array) {
   if (compressionMethod === 0) return bytes;
   if (compressionMethod !== 8) {
-    throw new Error("Unsupported zip archive: only STORE and DEFLATE entries are supported.");
+    throw new Error("不支持的 ZIP 压缩包：仅支持 STORE 和 DEFLATE 条目。");
   }
   if (typeof DecompressionStream !== "function") {
-    throw new Error("Unsupported zip archive: this browser cannot read compressed zip entries.");
+    throw new Error("不支持的 ZIP 压缩包：此浏览器无法读取压缩的 ZIP 条目。");
   }
   const body = new Uint8Array(bytes.byteLength);
   body.set(bytes);
@@ -162,11 +162,11 @@ export async function readZipArchive(source: ArrayBuffer | Uint8Array): Promise<
     const signature = readUint32(bytes, offset);
     if (signature === 0x02014b50 || signature === 0x06054b50) break;
     if (signature !== 0x04034b50) {
-      throw new Error("Invalid zip archive: unsupported local file header.");
+      throw new Error("无效的 ZIP 压缩包：不支持的本地文件头。");
     }
 
     if (offset + 30 > bytes.length) {
-      throw new Error("Invalid zip archive: truncated local file header.");
+      throw new Error("无效的 ZIP 压缩包：本地文件头被截断。");
     }
 
     const generalPurposeFlag = readUint16(bytes, offset + 6);
@@ -176,14 +176,14 @@ export async function readZipArchive(source: ArrayBuffer | Uint8Array): Promise<
     const extraFieldLength = readUint16(bytes, offset + 28);
 
     if ((generalPurposeFlag & 0x0008) !== 0) {
-      throw new Error("Unsupported zip archive: data descriptors are not supported.");
+      throw new Error("不支持的 ZIP 压缩包：不支持数据描述符。");
     }
 
     const nameOffset = offset + 30;
     const bodyOffset = nameOffset + fileNameLength + extraFieldLength;
     const bodyEnd = bodyOffset + compressedSize;
     if (bodyEnd > bytes.length) {
-      throw new Error("Invalid zip archive: truncated file contents.");
+      throw new Error("无效的 ZIP 压缩包：文件内容被截断。");
     }
 
     const rawArchivePath = textDecoder.decode(bytes.slice(nameOffset, nameOffset + fileNameLength));

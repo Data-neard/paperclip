@@ -138,7 +138,7 @@ export function NewAgent() {
       navigate(agentUrl(result.agent));
     },
     onError: (error) => {
-      setFormError(error instanceof Error ? error.message : "Failed to create agent");
+      setFormError(error instanceof Error ? error.message : "创建代理失败");
     },
   });
 
@@ -160,7 +160,7 @@ export function NewAgent() {
         setFormError(
           adapterModelsError instanceof Error
             ? adapterModelsError.message
-            : "Failed to load OpenCode models.",
+            : "加载 OpenCode 模型失败。",
         );
         return;
       }
@@ -172,8 +172,8 @@ export function NewAgent() {
       if (!discovered.some((entry) => entry.id === selectedModel)) {
         setFormError(
           discovered.length === 0
-            ? "No OpenCode models discovered. Run `opencode models` and authenticate providers."
-            : `Configured OpenCode model is unavailable: ${selectedModel}`,
+            ? "未发现 OpenCode 模型。请运行 `opencode models` 并认证提供商。"
+            : `配置的 OpenCode 模型不可用：${selectedModel}`,
         );
         return;
       }
@@ -224,7 +224,7 @@ export function NewAgent() {
         <div className="px-4 pt-4 pb-2">
           <input
             className="w-full text-lg font-semibold bg-transparent outline-none placeholder:text-muted-foreground/50"
-            placeholder="Agent name"
+            placeholder="代理名称"
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoFocus
@@ -235,7 +235,7 @@ export function NewAgent() {
         <div className="px-4 pb-2">
           <input
             className="w-full bg-transparent outline-none text-sm text-muted-foreground placeholder:text-muted-foreground/40"
-            placeholder="Title (e.g. VP of Engineering)"
+            placeholder="职位（如：工程副总裁）"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
@@ -291,14 +291,14 @@ export function NewAgent() {
         <div className="border-t border-border px-4 py-4">
           <div className="space-y-3">
             <div>
-              <h2 className="text-sm font-medium">Company skills</h2>
+              <h2 className="text-sm font-medium">公司技能</h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                Optional skills from the company library. Built-in Paperclip runtime skills are added automatically.
+                公司技能库中的可选技能。内置 Paperclip 运行时技能会自动添加。
               </p>
             </div>
             {availableSkills.length === 0 ? (
               <p className="text-xs text-muted-foreground">
-                No optional company skills installed yet.
+                尚未安装可选公司技能。
               </p>
             ) : (
               <div className="space-y-3">
@@ -343,7 +343,7 @@ export function NewAgent() {
               disabled={!name.trim() || createAgent.isPending}
               onClick={handleSubmit}
             >
-              {createAgent.isPending ? "Creating…" : "Create agent"}
+              {createAgent.isPending ? "创建中…" : "创建代理"}
             </Button>
           </div>
         </div>

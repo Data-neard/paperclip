@@ -22,6 +22,38 @@ type AgentSnippetInput = {
   testResolutionUrl?: string | null;
 };
 
+type AgentSnippetTranslations = {
+  invited: string;
+  urlsToTry: string;
+  noCandidateUrls: string;
+  connectivityGuidance: string;
+  connectivityDetail: string;
+  verifyHostname: string;
+  noCandidateUrlsBlock: string;
+  ifNoneReachable: string;
+  agentNameHint: string;
+  gatewayUrlHint: string;
+  resolutionTestHint: string;
+  onboardingDisclaimer: string;
+};
+
+function getAgentSnippetTranslations(): AgentSnippetTranslations {
+  return {
+    invited: "您被邀请加入 Paperclip 组织。",
+    urlsToTry: "您应该尝试的 URL：",
+    noCandidateUrls: "（尚无可用候选 URL）",
+    connectivityGuidance: "连接指导：",
+    connectivityDetail: "如果您在与 Paperclip 不同的机器上运行，Paperclip 必须能够通过上述主机名之一访问。",
+    verifyHostname: "使用以下命令验证主机名是否可用：GET <base-url>/api/health",
+    noCandidateUrlsBlock: "无可用候选 URL。请让您的用户在 Paperclip 中配置可访问的主机名，然后重试。\n建议步骤：\n- 选择一个从您的运行时解析到 Paperclip 主机的 hostname\n- 运行：pnpm paperclipai allowed-hostname <host>\n- 重启 Paperclip\n- 使用以下命令验证：curl -fsS http://<host>:3100/api/health\n- 重新生成此邀请代码片段",
+    ifNoneReachable: "如果没有可访问的 URL，请让您的用户在 Paperclip 中添加可访问的主机名，重启，然后重试。\n建议命令：\n- pnpm paperclipai allowed-hostname <host>\n然后使用以下命令验证：curl -fsS <base-url>/api/health",
+    agentNameHint: "对于您的 \"agentName\"，只需使用您自己的代理名称（OpenClaw 或您的任何名称）并直接发送。",
+    gatewayUrlHint: "您还需要发送一个 Paperclip 可以访问的网关 URL。检查您的配置并包含该 URL。",
+    resolutionTestHint: "您必须测试 Paperclip 到网关的可达性，调用：${resolutionTestUrl}?url=<urlencoded-gateway-url>（使用上面可用的主机名）。不要假设您的 172.x 地址从 Paperclip 一定可访问。测试它。",
+    onboardingDisclaimer: "---\n\n此 onboarding 流程适用于 OpenClaw Gateway。\n当您提交加入请求时，请使用：\n- `adapterType: \"openclaw_gateway\"`\n- `agentDefaultsPayload.url` 作为您的 `ws://` 或 `wss://` 网关 URL\n- `agentDefaultsPayload.headers[\"x-openclaw-token\"]` 与您的网关令牌\n- （旧版接受）`agentDefaultsPayload.headers[\"x-openclaw-auth\"]`\n- 保持设备身份验证启用（推荐）。如果省略 `devicePrivateKeyPem`，Paperclip 将在加入期间生成并持久化一个，这样配对批准保持稳定。\n- 仅在无法完成配对的特殊环境中使用 `disableDeviceAuth=true`。\n\n不要在此加入流程中使用 `/v1/responses` 或 `/hooks/*`。\n\n在任何操作之前，请回复您的用户您已理解说明并将进行处理。然后在另一个名为 \"paperclip-onboarding\" 的会话中执行上述步骤，完成后告诉您的用户。\n在整个过程中向您的用户更新中间步骤，以便他们了解进展。\n\n在连接到 Paperclip（交换密钥等）后，您必须查看并遵循它们给您的 onboarding.txt 中的 onboarding 说明。",
+  };
+}
+
 export function CompanySettings() {
   const {
     companies,
@@ -105,13 +137,13 @@ export function CompanySettings() {
           testResolutionUrl:
             manifest.onboarding.connectivity?.testResolutionEndpoint?.url ??
             null
-        });
+        }, getAgentSnippetTranslations());
       } catch {
         snippet = buildAgentSnippet({
           onboardingTextUrl: absoluteUrl,
           connectionCandidates: null,
           testResolutionUrl: null
-        });
+        }, getAgentSnippetTranslations());
       }
       setInviteSnippet(snippet);
       try {
@@ -128,7 +160,7 @@ export function CompanySettings() {
     },
     onError: (err) => {
       setInviteError(
-        err instanceof Error ? err.message : "Failed to create invite"
+        err instanceof Error ? err.message : "创建邀请失败"
       );
     }
   });
@@ -199,15 +231,15 @@ export function CompanySettings() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: selectedCompany?.name ?? "Company", href: "/dashboard" },
-      { label: "Settings" }
+      { label: selectedCompany?.name ?? "公司", href: "/dashboard" },
+      { label: "设置" }
     ]);
   }, [setBreadcrumbs, selectedCompany?.name]);
 
   if (!selectedCompany) {
     return (
       <div className="text-sm text-muted-foreground">
-        No company selected. Select a company from the switcher above.
+        未选择公司。请从上方选择器中选择一家公司。
       </div>
     );
   }
@@ -224,16 +256,16 @@ export function CompanySettings() {
     <div className="max-w-2xl space-y-6">
       <div className="flex items-center gap-2">
         <Settings className="h-5 w-5 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">Company Settings</h1>
+        <h1 className="text-lg font-semibold">公司设置</h1>
       </div>
 
       {/* General */}
       <div className="space-y-4">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          General
+          通用
         </div>
         <div className="space-y-3 rounded-md border border-border px-4 py-4">
-          <Field label="Company name" hint="The display name for your company.">
+          <Field label="公司名称" hint="您公司的显示名称。">
             <input
               className="w-full rounded-md border border-border bg-transparent px-2.5 py-1.5 text-sm outline-none"
               type="text"
@@ -242,14 +274,14 @@ export function CompanySettings() {
             />
           </Field>
           <Field
-            label="Description"
-            hint="Optional description shown in the company profile."
+            label="描述"
+            hint="公司资料中显示的可选描述。"
           >
             <input
               className="w-full rounded-md border border-border bg-transparent px-2.5 py-1.5 text-sm outline-none"
               type="text"
               value={description}
-              placeholder="Optional company description"
+              placeholder="可选的公司描述"
               onChange={(e) => setDescription(e.target.value)}
             />
           </Field>
@@ -259,7 +291,7 @@ export function CompanySettings() {
       {/* Appearance */}
       <div className="space-y-4">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Appearance
+          外观
         </div>
         <div className="space-y-3 rounded-md border border-border px-4 py-4">
           <div className="flex items-start gap-4">
@@ -273,8 +305,8 @@ export function CompanySettings() {
             </div>
             <div className="flex-1 space-y-3">
               <Field
-                label="Logo"
-                hint="Upload a PNG, JPEG, WEBP, GIF, or SVG logo image."
+                label="Logo 图片"
+                hint="上传 PNG、JPEG、WEBP、GIF 或 SVG 格式的 Logo 图片。"
               >
                 <div className="space-y-2">
                   <input
@@ -291,7 +323,7 @@ export function CompanySettings() {
                         onClick={handleClearLogo}
                         disabled={clearLogoMutation.isPending}
                       >
-                        {clearLogoMutation.isPending ? "Removing..." : "Remove logo"}
+                        {clearLogoMutation.isPending ? "移除中..." : "移除 Logo"}
                       </Button>
                     </div>
                   )}
@@ -300,7 +332,7 @@ export function CompanySettings() {
                       {logoUploadError ??
                         (logoUploadMutation.error instanceof Error
                           ? logoUploadMutation.error.message
-                          : "Logo upload failed")}
+                          : "Logo 上传失败。")}
                     </span>
                   )}
                   {clearLogoMutation.isError && (
@@ -309,13 +341,13 @@ export function CompanySettings() {
                     </span>
                   )}
                   {logoUploadMutation.isPending && (
-                    <span className="text-xs text-muted-foreground">Uploading logo...</span>
+                    <span className="text-xs text-muted-foreground">正在上传 Logo...</span>
                   )}
                 </div>
               </Field>
               <Field
-                label="Brand color"
-                hint="Sets the hue for the company icon. Leave empty for auto-generated color."
+                label="品牌颜色"
+                hint="设置公司图标的色调。留空则使用自动生成的颜色。"
               >
                 <div className="flex items-center gap-2">
                   <input
@@ -333,7 +365,7 @@ export function CompanySettings() {
                         setBrandColor(v);
                       }
                     }}
-                    placeholder="Auto"
+                    placeholder="自动"
                     className="w-28 rounded-md border border-border bg-transparent px-2.5 py-1.5 text-sm font-mono outline-none"
                   />
                   {brandColor && (
@@ -343,7 +375,7 @@ export function CompanySettings() {
                       onClick={() => setBrandColor("")}
                       className="text-xs text-muted-foreground"
                     >
-                      Clear
+                      清除
                     </Button>
                   )}
                 </div>
@@ -361,16 +393,16 @@ export function CompanySettings() {
             onClick={handleSaveGeneral}
             disabled={generalMutation.isPending || !companyName.trim()}
           >
-            {generalMutation.isPending ? "Saving..." : "Save changes"}
+            {generalMutation.isPending ? "保存中..." : "保存更改"}
           </Button>
           {generalMutation.isSuccess && (
-            <span className="text-xs text-muted-foreground">Saved</span>
+            <span className="text-xs text-muted-foreground">已保存</span>
           )}
           {generalMutation.isError && (
             <span className="text-xs text-destructive">
               {generalMutation.error instanceof Error
                   ? generalMutation.error.message
-                  : "Failed to save"}
+                  : "保存失败"}
             </span>
           )}
         </div>
@@ -379,12 +411,12 @@ export function CompanySettings() {
       {/* Hiring */}
       <div className="space-y-4" data-testid="company-settings-team-section">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Hiring
+          招聘
         </div>
         <div className="rounded-md border border-border px-4 py-3">
           <ToggleField
-            label="Require board approval for new hires"
-            hint="New agent hires stay pending until approved by board."
+            label="新员工需要董事会审批"
+            hint="新代理的入职将保持待处理状态，直至董事会批准。"
             checked={!!selectedCompany.requireBoardApprovalForNewAgents}
             onChange={(v) => settingsMutation.mutate(v)}
             toggleTestId="company-settings-team-approval-toggle"
@@ -395,14 +427,14 @@ export function CompanySettings() {
       {/* Invites */}
       <div className="space-y-4" data-testid="company-settings-invites-section">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Invites
+          邀请
         </div>
         <div className="space-y-3 rounded-md border border-border px-4 py-4">
           <div className="flex items-center gap-1.5">
             <span className="text-xs text-muted-foreground">
-              Generate an OpenClaw agent invite snippet.
+              生成 OpenClaw 代理邀请代码片段。
             </span>
-            <HintIcon text="Creates a short-lived OpenClaw agent invite and renders a copy-ready prompt." />
+            <HintIcon text="创建一个短期有效的 OpenClaw 代理邀请，并渲染一个可复制的提示。" />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -412,8 +444,8 @@ export function CompanySettings() {
               disabled={inviteMutation.isPending}
             >
               {inviteMutation.isPending
-                ? "Generating..."
-                : "Generate OpenClaw Invite Prompt"}
+                ? "生成中..."
+                : "生成 OpenClaw 邀请提示"}
             </Button>
           </div>
           {inviteError && (
@@ -426,7 +458,7 @@ export function CompanySettings() {
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="text-xs text-muted-foreground">
-                  OpenClaw Invite Prompt
+                  OpenClaw 邀请提示
                 </div>
                 {snippetCopied && (
                   <span
@@ -434,7 +466,7 @@ export function CompanySettings() {
                     className="flex items-center gap-1 text-xs text-green-600 animate-pulse"
                   >
                     <Check className="h-3 w-3" />
-                    Copied
+                    已复制
                   </span>
                 )}
               </div>
@@ -461,7 +493,7 @@ export function CompanySettings() {
                       }
                     }}
                   >
-                    {snippetCopied ? "Copied snippet" : "Copy snippet"}
+                    {snippetCopied ? "已复制片段" : "复制片段"}
                   </Button>
                 </div>
               </div>
@@ -473,24 +505,24 @@ export function CompanySettings() {
       {/* Import / Export */}
       <div className="space-y-4">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Company Packages
+          公司包
         </div>
         <div className="rounded-md border border-border px-4 py-4">
           <p className="text-sm text-muted-foreground">
-            Import and export have moved to dedicated pages accessible from the{" "}
-            <a href="/org" className="underline hover:text-foreground">Org Chart</a> header.
+            导入和导出已移至专用页面，可从{" "}
+            <a href="/org" className="underline hover:text-foreground">组织架构图</a> 顶部访问。
           </p>
           <div className="mt-3 flex items-center gap-2">
             <Button size="sm" variant="outline" asChild>
               <a href="/company/export">
                 <Download className="mr-1.5 h-3.5 w-3.5" />
-                Export
+                导出
               </a>
             </Button>
             <Button size="sm" variant="outline" asChild>
               <a href="/company/import">
                 <Upload className="mr-1.5 h-3.5 w-3.5" />
-                Import
+                导入
               </a>
             </Button>
           </div>
@@ -500,12 +532,11 @@ export function CompanySettings() {
       {/* Danger Zone */}
       <div className="space-y-4">
         <div className="text-xs font-medium text-destructive uppercase tracking-wide">
-          Danger Zone
+          危险区域
         </div>
         <div className="space-y-3 rounded-md border border-destructive/40 bg-destructive/5 px-4 py-4">
           <p className="text-sm text-muted-foreground">
-            Archive this company to hide it from the sidebar. This persists in
-            the database.
+            归档此公司以将其从侧边栏中隐藏。此操作将持久化到数据库中。
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -518,7 +549,7 @@ export function CompanySettings() {
               onClick={() => {
                 if (!selectedCompanyId) return;
                 const confirmed = window.confirm(
-                  `Archive company "${selectedCompany.name}"? It will be hidden from the sidebar.`
+                  `归档公司"${selectedCompany.name}"？它将从侧边栏中隐藏。`
                 );
                 if (!confirmed) return;
                 const nextCompanyId =
@@ -534,16 +565,16 @@ export function CompanySettings() {
               }}
             >
               {archiveMutation.isPending
-                ? "Archiving..."
+                ? "归档中..."
                 : selectedCompany.status === "archived"
-                ? "Already archived"
-                : "Archive company"}
+                ? "已归档"
+                : "归档公司"}
             </Button>
             {archiveMutation.isError && (
               <span className="text-xs text-destructive">
                 {archiveMutation.error instanceof Error
                   ? archiveMutation.error.message
-                  : "Failed to archive company"}
+                  : "归档公司失败"}
               </span>
             )}
           </div>
@@ -553,64 +584,39 @@ export function CompanySettings() {
   );
 }
 
-function buildAgentSnippet(input: AgentSnippetInput) {
+function buildAgentSnippet(input: AgentSnippetInput, t: AgentSnippetTranslations) {
   const candidateUrls = buildCandidateOnboardingUrls(input);
   const resolutionTestUrl = buildResolutionTestUrl(input);
 
   const candidateList =
     candidateUrls.length > 0
       ? candidateUrls.map((u) => `- ${u}`).join("\n")
-      : "- (No candidate URLs available yet.)";
+      : `- ${t.noCandidateUrls}`;
 
   const connectivityBlock =
     candidateUrls.length === 0
-      ? `No candidate URLs are available. Ask your user to configure a reachable hostname in Paperclip, then retry.
-Suggested steps:
-- choose a hostname that resolves to the Paperclip host from your runtime
-- run: pnpm paperclipai allowed-hostname <host>
-- restart Paperclip
-- verify with: curl -fsS http://<host>:3100/api/health
-- regenerate this invite snippet`
-      : `If none are reachable, ask your user to add a reachable hostname in Paperclip, restart, and retry.
-Suggested command:
-- pnpm paperclipai allowed-hostname <host>
-Then verify with: curl -fsS <base-url>/api/health`;
+      ? t.noCandidateUrlsBlock
+      : t.ifNoneReachable;
 
   const resolutionLine = resolutionTestUrl
-    ? `\nYou MUST test Paperclip-to-gateway reachability, call: ${resolutionTestUrl}?url=<urlencoded-gateway-url> (using the hostname that worked above). Do not assume your 172.x is necessarily reachable from Paperclip. Test it. `
+    ? `\n${t.resolutionTestHint.replace('${resolutionTestUrl}', resolutionTestUrl)}`
     : "";
 
-  return `You're invited to join a Paperclip organization.
+  return `${t.invited}
 
-The URLs you should try are:
+${t.urlsToTry}
 ${candidateList}
 
-Connectivity guidance:
-If you are running on a different machine than Paperclip, Paperclip must be reachable at one of the hostnames used above.
-Verify the hostname works from your runtime with: GET <base-url>/api/health
+${t.connectivityGuidance}
+${t.connectivityDetail}
+${t.verifyHostname}
 
 ${connectivityBlock}
 
-For your "agentName", just use your own agent name (OpenClaw or whatever your name is) and send it directly.
-You also need to send a gateway URL that Paperclip can access. Check your config and include that URL.${resolutionLine}
+${t.agentNameHint}
+${t.gatewayUrlHint}${resolutionLine}
 
----
-
-This onboarding flow is for OpenClaw Gateway.
-When you submit the join request, use:
-- \`adapterType: "openclaw_gateway"\`
-- \`agentDefaultsPayload.url\` as your \`ws://\` or \`wss://\` gateway URL
-- \`agentDefaultsPayload.headers["x-openclaw-token"]\` with your gateway token
-- (legacy accepted) \`agentDefaultsPayload.headers["x-openclaw-auth"]\`
-- Keep device auth enabled (recommended). If \`devicePrivateKeyPem\` is omitted, Paperclip will generate and persist one during join so pairing approvals remain stable.
-- Only use \`disableDeviceAuth=true\` for special environments where pairing cannot be completed.
-
-Do NOT use \`/v1/responses\` or \`/hooks/*\` in this join flow.
-
-Before you do anything, please respond to your user that you understand the instructions and you're going to work on them. Then do the step above in another session called "paperclip-onboarding" and then tell your user when you're done. Update your user in intermediate steps along the way so they know what's going on.
-
-Then after you've connected to Paperclip (exchanged keys etc.) you MUST review and follow the onboarding instructions in onboarding.txt they give you.
-
+${t.onboardingDisclaimer}
 `;
 }
 

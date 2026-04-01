@@ -44,27 +44,27 @@ const ADVANCED_ADAPTER_OPTIONS: Array<{
     value: "claude_local",
     label: "Claude Code",
     icon: Sparkles,
-    desc: "Local Claude agent",
+    desc: "本地 Claude 代理",
     recommended: true,
   },
   {
     value: "codex_local",
     label: "Codex",
     icon: Code,
-    desc: "Local Codex agent",
+    desc: "本地 Codex 代理",
     recommended: true,
   },
   {
     value: "gemini_local",
     label: "Gemini CLI",
     icon: Gem,
-    desc: "Local Gemini agent",
+    desc: "本地 Gemini 代理",
   },
   {
     value: "opencode_local",
     label: "OpenCode",
     icon: OpenCodeLogoIcon,
-    desc: "Local multi-provider agent",
+    desc: "本地多提供商代理",
   },
   {
     value: "hermes_local",
@@ -76,19 +76,19 @@ const ADVANCED_ADAPTER_OPTIONS: Array<{
     value: "pi_local",
     label: "Pi",
     icon: Terminal,
-    desc: "Local Pi agent",
+    desc: "本地 Pi 代理",
   },
   {
     value: "cursor",
     label: "Cursor",
     icon: MousePointer2,
-    desc: "Local Cursor agent",
+    desc: "本地 Cursor 代理",
   },
   {
     value: "openclaw_gateway",
     label: "OpenClaw Gateway",
     icon: Bot,
-    desc: "Invoke OpenClaw via gateway protocol",
+    desc: "通过网关协议调用 OpenClaw",
   },
 ];
 
@@ -110,8 +110,8 @@ export function NewAgentDialog() {
     closeNewAgent();
     openNewIssue({
       assigneeAgentId: ceoAgent?.id,
-      title: "Create a new agent",
-      description: "(type in what kind of agent you want here)",
+      title: "创建新代理",
+      description: "(在此输入您想要的代理类型)",
     });
   }
 
@@ -141,7 +141,7 @@ export function NewAgentDialog() {
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
-          <span className="text-sm text-muted-foreground">Add a new agent</span>
+          <span className="text-sm text-muted-foreground">添加新代理</span>
           <Button
             variant="ghost"
             size="icon-xs"
@@ -164,15 +164,13 @@ export function NewAgentDialog() {
                   <Sparkles className="h-6 w-6 text-foreground" />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  We recommend letting your CEO handle agent setup — they know the
-                  org structure and can configure reporting, permissions, and
-                  adapters.
+                  建议让 CEO 处理代理设置 —— 他们了解组织架构，可以配置汇报关系、权限和适配器。
                 </p>
               </div>
 
               <Button className="w-full" size="lg" onClick={handleAskCeo}>
                 <Bot className="h-4 w-4 mr-2" />
-                Ask the CEO to create a new agent
+                让 CEO 创建新代理
               </Button>
 
               {/* Advanced link */}
@@ -181,7 +179,7 @@ export function NewAgentDialog() {
                   className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors"
                   onClick={handleAdvancedConfig}
                 >
-                  I want advanced configuration myself
+                  我要自己进行高级配置
                 </button>
               </div>
             </>
@@ -193,10 +191,10 @@ export function NewAgentDialog() {
                   onClick={() => setShowAdvancedCards(false)}
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  Back
+                  返回
                 </button>
                 <p className="text-sm text-muted-foreground">
-                  Choose your adapter type for advanced setup.
+                  选择适配器类型进行高级设置。
                 </p>
               </div>
 
@@ -211,7 +209,7 @@ export function NewAgentDialog() {
                   >
                     {opt.recommended && (
                       <span className="absolute -top-1.5 right-1.5 bg-green-500 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
-                        Recommended
+                        推荐
                       </span>
                     )}
                     <opt.icon className="h-4 w-4" />
