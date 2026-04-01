@@ -92,7 +92,7 @@ interface MentionState {
 }
 
 const CODE_BLOCK_LANGUAGES: Record<string, string> = {
-  txt: "Text",
+  txt: "文本",
   md: "Markdown",
   js: "JavaScript",
   jsx: "JavaScript (JSX)",
@@ -248,7 +248,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
     const imageHandler = hasImageUpload
       ? async (file: File) => {
           const handler = imageUploadHandlerRef.current;
-          if (!handler) throw new Error("No image upload handler");
+          if (!handler) throw new Error("无图片上传处理器");
           try {
             const src = await handler(file);
             setUploadError(null);
@@ -272,7 +272,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
             }, 100);
             return src;
           } catch (err) {
-            const message = err instanceof Error ? err.message : "Image upload failed";
+            const message = err instanceof Error ? err.message : "图片上传失败";
             setUploadError(message);
             throw err;
           }
@@ -613,7 +613,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
             !bordered && "inset-0 rounded-sm",
           )}
         >
-          Drop image to upload
+          拖放图片以上传
         </div>
       )}
       {uploadError && (

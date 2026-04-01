@@ -21,7 +21,7 @@ export function HermesLocalConfigFields({
 }: AdapterConfigFieldsProps) {
   if (hideInstructionsFile) return null;
   return (
-    <Field label="Agent instructions file" hint={instructionsFileHint}>
+    <Field label="代理指令文件" hint="绝对路径指向一个markdown文件 (如 AGENTS.md)，用于定义此代理的行为。在运行时注入到系统提示符中。">
       <div className="flex items-center gap-2">
         <DraftInput
           value={

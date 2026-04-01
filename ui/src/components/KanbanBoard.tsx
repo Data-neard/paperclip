@@ -20,6 +20,7 @@ import {
 import { StatusIcon } from "./StatusIcon";
 import { PriorityIcon } from "./PriorityIcon";
 import { Identity } from "./Identity";
+import { getIssueStatusLabel } from "../lib/status-labels";
 import type { Issue } from "@paperclipai/shared";
 
 const boardStatuses = [
@@ -33,7 +34,7 @@ const boardStatuses = [
 ];
 
 function statusLabel(status: string): string {
-  return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return getIssueStatusLabel(status);
 }
 
 interface Agent {

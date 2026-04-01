@@ -8,7 +8,7 @@ import { ChoosePathButton } from "../../components/PathInstructionsModal";
 const inputClass =
   "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
 const instructionsFileHint =
-  "Absolute path to a markdown file (e.g. AGENTS.md) that defines this agent's behavior. Prepended to the Gemini prompt at runtime.";
+  "定义代理行为的 Markdown 文件（如 AGENTS.md）的绝对路径。运行时添加到 Gemini 提示前面。";
 
 export function GeminiLocalConfigFields({
   isCreate,
@@ -22,7 +22,7 @@ export function GeminiLocalConfigFields({
   if (hideInstructionsFile) return null;
   return (
     <>
-      <Field label="Agent instructions file" hint={instructionsFileHint}>
+      <Field label="代理指令文件" hint={instructionsFileHint}>
         <div className="flex items-center gap-2">
           <DraftInput
             value={
