@@ -1730,6 +1730,7 @@ export function heartbeatService(db: Db) {
       intervalSec: Math.max(0, asNumber(heartbeat.intervalSec, 0)),
       wakeOnDemand: asBoolean(heartbeat.wakeOnDemand ?? heartbeat.wakeOnAssignment ?? heartbeat.wakeOnOnDemand ?? heartbeat.wakeOnAutomation, true),
       maxConcurrentRuns: normalizeMaxConcurrentRuns(heartbeat.maxConcurrentRuns),
+      focusedTaskMode: asBoolean(heartbeat.focusedTaskMode, true),
     };
   }
 
@@ -2432,6 +2433,9 @@ export function heartbeatService(db: Db) {
     } else {
       delete context.paperclipRuntimeServiceIntents;
     }
+    const policy = parseHeartbeatPolicy(agent);
+    const isMentionWake = readNonEmptyString(context.wakeReason) === "issue_comment_mentioned";
+    context.focusedTaskMode = policy.focusedTaskMode && !isMentionWake;
     if (executionWorkspace.projectId && !readNonEmptyString(context.projectId)) {
       context.projectId = executionWorkspace.projectId;
     }
